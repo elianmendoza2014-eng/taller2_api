@@ -4,6 +4,29 @@ Arquitectura desacoplada en Python compuesta por un microservicio REST con **Fas
 
 ---
 
+## Enlaces de Despliegue en Producción
+
+| Servicio | Plataforma | Enlace |
+| :--- | :--- | :--- |
+| **Frontend Web (Django MVT)** | **Vercel** | https://techgear-web-ten.vercel.app/ |
+| **Backend API (FastAPI)** | **Render** | https://taller2-api-id2p.onrender.com |
+| **Documentación Swagger UI** | **Render** | https://taller2-api-id2p.onrender.com/docs |
+| **Health Check API + Atlas** | **Render** | https://taller2-api-id2p.onrender.com/health |
+| **Repositorio GitHub** | **GitHub** | https://github.com/elianmendoza2014-eng/taller2_api |
+
+> **Nota (Plan Free de Render):** Si el backend en Render estuvo inactivo durante varios minutos, la primera petición puede tardar entre 20 y 50 segundos en despertar el servicio.
+
+---
+
+## Credenciales de Acceso (Usuarios Registrados)
+
+| Rol | Usuario | Contraseña | Acceso |
+| :--- | :--- | :--- | :--- |
+| **Administrador** | `SrDupin` | `SrSirius` | Panel Admin (`/panel/`), CRUD completo de productos, carga demo y gestión de pedidos |
+| **Cliente** | `SrSirius` | `SrDupin` | Catálogo, carrito de compras, creación de pedidos e historial (`/mis-pedidos/`) |
+
+---
+
 ## Estructura del Repositorio
 
 ```text
@@ -23,6 +46,7 @@ Arquitectura desacoplada en Python compuesta por un microservicio REST con **Fas
 └── techgear_web/               # Frontend Django MVT (Tema Oscuro Gamer/Tech)
     ├── .env.example
     ├── requirements.txt
+    ├── vercel.json             # Configuración de despliegue Python/WSGI en Vercel
     ├── manage.py
     ├── techgear_web/           # Configuración Django (sesiones en cookies firmadas)
     └── core/                   # Cliente httpx, vistas y templates HTML
@@ -34,7 +58,7 @@ Arquitectura desacoplada en Python compuesta por un microservicio REST con **Fas
 
 1. Ingresa a [MongoDB Atlas](https://cloud.mongodb.com/) y crea un clúster gratuito (M0).
 2. En **Database Access**, crea un usuario con permisos de lectura y escritura.
-3. En **Network Access**, añade tu IP actual (o `0.0.0.0/0` para pruebas).
+3. En **Network Access**, añade tu IP actual (o `0.0.0.0/0` para despliegues en la nube como Render).
 4. En **Clusters → Connect → Drivers**, copia la cadena `mongodb+srv://...`.
 5. Copia el archivo de ejemplo y pega tu URI real:
 
@@ -53,7 +77,7 @@ JWT_SECRET_KEY=tu-clave-secreta-segura
 
 ---
 
-## 2. Instalación de Dependencias
+## 2. Instalación de Dependencias (Local)
 
 ### Backend (`taller2_api`)
 
@@ -61,7 +85,7 @@ JWT_SECRET_KEY=tu-clave-secreta-segura
 cd taller2_api
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Frontend (`techgear_web`)
@@ -72,12 +96,12 @@ En otra terminal:
 cd techgear_web
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ---
 
-## 3. Ejecución en Paralelo
+## 3. Ejecución en Paralelo (Local)
 
 Abre **dos terminales** simultáneas:
 
@@ -86,7 +110,7 @@ Abre **dos terminales** simultáneas:
 ```powershell
 cd taller2_api
 .\.venv\Scripts\Activate.ps1
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 - API Root: `http://127.0.0.1:8000/`
@@ -124,12 +148,3 @@ python manage.py runserver 127.0.0.1:8001
 | `POST` | `/api/pedidos` | JWT | Crea pedido, calcula total y descuenta stock |
 | `GET` | `/api/pedidos` | JWT | Lista pedidos propios (`cliente`) o todos (`admin`) |
 | `PATCH` | `/api/pedidos/{id}/estado` | Admin | Cambia el estado de un pedido |
-
----
-
-## 5. Prueba Rápida
-
-1. Abre `http://127.0.0.1:8001/register/` y crea una cuenta con rol **Administrador**.
-2. Al ingresar al **Panel Admin** (`/panel/`), haz clic en **⚡ Cargar Catálogo Demo** para poblar MongoDB Atlas con GPUs, CPUs, periféricos y PCs.
-3. Prueba crear, editar y eliminar productos desde el dashboard.
-4. Explora el catálogo (`/`), agrega productos al carrito (`/carrito/`) y confirma un pedido para verificar el descuento automático de stock y el historial en `/mis-pedidos/`.
