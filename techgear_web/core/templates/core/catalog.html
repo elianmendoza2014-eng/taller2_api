@@ -1,0 +1,135 @@
+{% extends "core/base.html" %}
+{% block title %}Catálogo de Hardware — TechGear{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-panel to-slate-950 p-6 sm:p-10 mb-8">
+  <div class="max-w-2xl">
+    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-4">
+      <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+      HARDWARE DE PRÓXIMA GENERACIÓN
+    </span>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+      Potencia tu setup con <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400">TechGear</span>
+    </h1>
+    <p class="text-slate-400 mt-3 text-sm sm:text-base">
+      Tarjetas gráficas, procesadores de alto rendimiento, periféricos pro-gaming y PCs ensamblados listos para dominar.
+    </p>
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="get" class="mt-6 flex flex-col sm:flex-row gap-3">
+    <input
+      type="text"
+      name="q"
+      value="{{ query }}"
+      placeholder="Buscar RTX 4080, Ryzen 9, teclado mecánico..."
+      class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+    />
+    {% if categoria_activa %}
+      <input type="hidden" name="categoria" value="{{ categoria_activa }}" />
+    {% endif %}
+    <button
+      type="submit"
+      class="px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold hover:bg-cyan-400 transition"
+    >
+      Buscar
+    </button>
+    {% if query or categoria_activa %}
+      <a href="{% url 'catalog' %}" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-center transition">
+        Limpiar
+      </a>
+    {% endif %}
+  </form>
+
+  <!-- Category Pills -->
+  <div class="mt-5 flex flex-wrap gap-2">
+    <a
+      href="{% url 'catalog' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+      class="px-3.5 py-1.5 rounded-full text-xs font-bold transition {% if not categoria_activa %}bg-cyan-500 text-slate-950{% else %}bg-slate-800/80 text-slate-300 hover:bg-slate-700{% endif %}"
+    >
+      Todos
+    </a>
+    {% for cat in categorias %}
+      <a
+        href="?categoria={{ cat|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition {% if categoria_activa == cat %}bg-cyan-500 text-slate-950{% else %}bg-slate-800/80 text-slate-300 hover:bg-slate-700{% endif %}"
+      >
+        {{ cat }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if api_error %}
+  <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-center">
+    <h2 class="text-lg font-bold text-rose-300">Error de conexión con la API</h2>
+    <p class="text-sm text-rose-200/80 mt-1">{{ api_error }}</p>
+  </div>
+{% elif productos %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    {% for producto in productos %}
+      <article class="group bg-panel/90 border border-slate-800 rounded-2xl overflow-hidden hover:border-cyan-500/50 transition flex flex-col shadow-lg shadow-black/30">
+        <a href="{% url 'product_detail' producto.id %}" class="relative block h-48 bg-slate-900 overflow-hidden">
+          <img
+            src="{{ producto.imagen_url|default:'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=800&q=80' }}"
+            alt="{{ producto.nombre }}"
+            class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+          />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-950/85 border border-cyan-500/40 text-cyan-300 backdrop-blur-sm">
+            {{ producto.categoria }}
+          </span>
+          <span class="absolute top-3 right-3 px-2 py-0.5 rounded-lg text-xs font-semibold backdrop-blur-sm {% if producto.stock > 5 %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/40{% elif producto.stock > 0 %}bg-amber-500/20 text-amber-300 border border-amber-500/40{% else %}bg-rose-500/20 text-rose-300 border border-rose-500/40{% endif %}">
+            {% if producto.stock > 0 %}Stock: {{ producto.stock }}{% else %}Agotado{% endif %}
+          </span>
+        </a>
+
+        <div class="p-5 flex-1 flex flex-col">
+          <a href="{% url 'product_detail' producto.id %}" class="text-base font-bold text-white group-hover:text-cyan-400 transition line-clamp-2">
+            {{ producto.nombre }}
+          </a>
+          <p class="text-xs text-slate-400 mt-2 line-clamp-2 flex-1">
+            {{ producto.descripcion }}
+          </p>
+
+          <div class="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-xl font-black text-white">${{ producto.precio|floatformat:2 }}</span>
+            {% if producto.stock > 0 %}
+              <form method="post" action="{% url 'cart_add' producto.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                <button
+                  type="submit"
+                  class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-slate-950 text-xs font-extrabold hover:opacity-90 transition"
+                >
+                  + Carrito
+                </button>
+              </form>
+            {% else %}
+              <span class="px-3 py-2 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold cursor-not-allowed">
+                Sin stock
+              </span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="rounded-2xl border border-slate-800 bg-panel/70 p-12 text-center">
+    <p class="text-lg font-bold text-slate-200">No se encontraron productos en el catálogo.</p>
+    <p class="text-sm text-slate-400 mt-1">
+      {% if is_admin %}
+        Puedes crear productos o cargar el catálogo de prueba desde el Panel Admin.
+      {% else %}
+        Prueba con otro filtro o registra una cuenta Administrador para cargar hardware de prueba.
+      {% endif %}
+    </p>
+    {% if is_admin %}
+      <a href="{% url 'admin_dashboard' %}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-bold hover:bg-violet-500 transition">
+        Ir al Panel Admin
+      </a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

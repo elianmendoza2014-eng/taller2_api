@@ -1,0 +1,73 @@
+{% extends "core/base.html" %}
+{% block title %}Mis Pedidos — TechGear{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-black text-white">
+      {% if is_admin %}Todos los Pedidos{% else %}Mis Pedidos{% endif %}
+    </h1>
+    <p class="text-sm text-slate-400">Historial sincronizado en tiempo real desde FastAPI + MongoDB Atlas</p>
+  </div>
+  <a href="{% url 'catalog' %}" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-sm font-bold hover:bg-slate-700 transition">
+    + Nuevo pedido
+  </a>
+</div>
+
+{% if api_error %}
+  <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-rose-300">
+    {{ api_error }}
+  </div>
+{% elif pedidos %}
+  <div class="space-y-4">
+    {% for pedido in pedidos %}
+      <div class="bg-panel/90 border border-slate-800 rounded-2xl p-6 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-4">
+          <div>
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Pedido ID</p>
+            <p class="font-mono text-sm font-bold text-cyan-400">#{{ pedido.id }}</p>
+            {% if pedido.username %}
+              <p class="text-xs text-slate-400 mt-0.5">Cliente: <span class="text-slate-200 font-semibold">{{ pedido.username }}</span></p>
+            {% endif %}
+          </div>
+
+          <div class="flex items-center gap-4">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase
+              {% if pedido.estado == 'entregado' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/40
+              {% elif pedido.estado == 'pagado' or pedido.estado == 'enviado' %}bg-cyan-500/20 text-cyan-300 border border-cyan-500/40
+              {% elif pedido.estado == 'cancelado' %}bg-rose-500/20 text-rose-300 border border-rose-500/40
+              {% else %}bg-amber-500/20 text-amber-300 border border-amber-500/40{% endif %}">
+              {{ pedido.estado }}
+            </span>
+            <span class="text-2xl font-black text-white">${{ pedido.total|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        {% if pedido.items_detalle %}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for item in pedido.items_detalle %}
+              <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-sm">
+                <div>
+                  <span class="font-semibold text-slate-200">{{ item.nombre }}</span>
+                  <span class="text-xs text-slate-400 ml-2">x{{ item.cantidad }}</span>
+                </div>
+                <span class="font-bold text-cyan-300">${{ item.subtotal|floatformat:2 }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-xs text-slate-400">Productos IDs: {{ pedido.productos_ids|join:", " }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="rounded-2xl border border-slate-800 bg-panel/70 p-12 text-center">
+    <p class="text-lg font-bold text-slate-200">Aún no hay pedidos registrados</p>
+    <p class="text-sm text-slate-400 mt-1">Agrega hardware a tu carrito y realiza tu primera compra.</p>
+    <a href="{% url 'catalog' %}" class="inline-block mt-5 px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-extrabold hover:bg-cyan-400 transition">
+      Ir al Catálogo
+    </a>
+  </div>
+{% endif %}
+{% endblock %}
